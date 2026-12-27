@@ -1,0 +1,32 @@
+body {
+  margin: 0;
+  padding: 32px;
+  background: #F1E3C4;
+  color: #2E1A33;
+  font-family: system-ui, sans-serif;
+}
+
+h1 { color: #774D78; }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+select {
+  padding: 10px 14px;
+  font-size: 16px;
+  color: #2E1A33;
+  background: white;
+  border: 1px solid #774D78;
+  border-radius: 8px;
+}
+
+.chart-box {
+  max-width: 800px;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+}
