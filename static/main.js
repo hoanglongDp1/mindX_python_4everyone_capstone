@@ -1,7 +1,5 @@
 const filters = document.getElementById("filters");
-const addForm = document.getElementById("add");
 const message = document.getElementById("message");
-const addMessage = document.getElementById("add-message");
 
 // ---------- 1. TẠO CHART RỖNG, MỘT LẦN ----------
 
@@ -18,13 +16,23 @@ const averageChart = new Chart(document.getElementById("average-chart"), {
   options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
 });
 
-const genderChart = new Chart(document.getElementById("gender-chart"), {
+const countChart = new Chart(document.getElementById("count-chart"), {
+  type: "bar",
+  data: {
+    labels: [],
+    datasets: [{ label: "Số học sinh", data: [], backgroundColor: "#3D6CB9" }]
+  },
+  options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+});
+
+const distributionChart = new Chart(document.getElementById("distribution-chart"), {
   type: "bar",
   data: {
     labels: [],
     datasets: [
-      { label: "Nữ", data: [], backgroundColor: "#774D78" },
-      { label: "Nam", data: [], backgroundColor: "#146B62" }
+      { label: "Math", data: [], backgroundColor: "#774D78" },
+      { label: "Reading", data: [], backgroundColor: "#146B62" },
+      { label: "Writing", data: [], backgroundColor: "#C06A14" }
     ]
   },
   options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
@@ -44,10 +52,10 @@ async function refresh() {
   const mine = ++turn;
   const query = new URLSearchParams(new FormData(filters));   // group=lunch&gender=female...
   try {
-    const [summary, averages, genders] = await Promise.all([
+    const [summary, averages, distribution] = await Promise.all([
       getJson("/api/summary?" + query),
       getJson("/api/average-score?" + query),
-      getJson("/api/gender-by-ethnicity?" + query)
+      getJson("/api/distribution?" + query)
     ]);
     if (mine !== turn) return;   // user đã đổi filter tiếp, bỏ kết quả cũ
 
@@ -63,11 +71,17 @@ async function refresh() {
     averageChart.data.datasets[2].data = averages.map(r => r.writing);
     averageChart.update();
 
-    // genders -> chart 2
-    genderChart.data.labels = genders.map(r => r.name);
-    genderChart.data.datasets[0].data = genders.map(r => r.female);
-    genderChart.data.datasets[1].data = genders.map(r => r.male);
-    genderChart.update();
+    // averages -> chart 2 (dùng lại, không cần API mới)
+    countChart.data.labels = averages.map(r => r.name);
+    countChart.data.datasets[0].data = averages.map(r => r.count);
+    countChart.update();
+
+    // distribution -> chart 3
+    distributionChart.data.labels = distribution.map(r => r.name);
+    distributionChart.data.datasets[0].data = distribution.map(r => r.math);
+    distributionChart.data.datasets[1].data = distribution.map(r => r.reading);
+    distributionChart.data.datasets[2].data = distribution.map(r => r.writing);
+    distributionChart.update();
 
     message.textContent = summary.count ? "" : "Không có học sinh nào khớp bộ lọc.";
   } catch (err) {
@@ -75,30 +89,25 @@ async function refresh() {
   }
 }
 
-// ---------- 3. POST ----------
+// ---------- Ý 2: ẨN Ô LỌC TRÙNG VỚI NHÓM ĐANG CHIA ----------
 
-async function addStudent(event) {
-  event.preventDefault();                                   // không cho trang tải lại
-  const body = Object.fromEntries(new FormData(addForm));
-  for (const s of ["math", "reading", "writing"]) body[s] = Number(body[s]);   // form luôn trả về chữ
-
-  try {
-    const res = await fetch("/api/students", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    });
-    const result = await res.json();
-    if (!res.ok) { addMessage.textContent = result.error; return; }
-    addMessage.textContent = result.message + ". Tổng: " + result.count;
-    addForm.reset();
-    refresh();                                              // GET lại để chart có học sinh mới
-  } catch (err) {
-    addMessage.textContent = "Không gửi được: " + err.message;
+function hideSameFilter() {
+  const group = filters.elements.group.value;                // "lunch", "gender"...
+  for (const select of filters.querySelectorAll("select[data-options]")) {
+    const same = select.name === group;
+    if (same) select.value = "";                             // bỏ lựa chọn cũ để không lọc ngầm
+    select.closest("label").style.display = same ? "none" : "";
   }
 }
 
-// ---------- 4. KHỞI ĐỘNG ----------
+// ---------- Ý 3: XÓA BỘ LỌC ----------
+
+function clearFilters() {
+  for (const select of filters.querySelectorAll("select[data-options]")) select.value = "";
+  refresh();                                                 // giữ nguyên ô "Chia nhóm theo"
+}
+
+// ---------- 3. KHỞI ĐỘNG ----------
 
 async function start() {
   const options = await getJson("/api/options");
@@ -106,8 +115,12 @@ async function start() {
     if (select.form === filters) select.add(new Option("Tất cả", ""));
     for (const value of options[select.dataset.options]) select.add(new Option(value, value));
   }
-  filters.addEventListener("change", refresh);
-  addForm.addEventListener("submit", addStudent);
+  filters.addEventListener("change", () => {
+    hideSameFilter();                                        // ẩn trước, rồi mới gọi API
+    refresh();
+  });
+  document.getElementById("clear").addEventListener("click", clearFilters);
+  hideSameFilter();
   refresh();
 }
 start().catch(err => { message.textContent = err.message; });

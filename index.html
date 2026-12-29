@@ -3,26 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Điểm học sinh</title>
+  <title>STUDENT PERFOMANCE</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <h1>Điểm học sinh</h1>
+  <h1>STUDENT PERFOMANCE</h1>
 
   <!-- name của mỗi select = tên tham số trên URL. Option được main.js thêm vào -->
   <form id="filters" class="row">
-    <label>Chia nhóm theo
+    <label>Filter
       <select name="group">
-        <option value="lunch">Lunch</option>
         <option value="gender">Gender</option>
-        <option value="ethnicity">Ethnicity ethnicity</option>
-        <option value="education">Parent Education</option>
-        <option value="preparation">Test Preparation</option>
+        <option value="ethnicity">Ethnicity</option>
+        <option value="education">Parental level of education</option>
+        <option value="lunch">Lunch</option>
+        <option value="preparation">Test preparation course</option>
       </select>
     </label>
-    <label>So sánh theo Giới tính <select name="gender" data-options="gender"></select></label>
-    <label>So sánh theo Bữa trưa <select name="lunch" data-options="lunch"></select></label>
-    <label>So sánh theo Khóa ôn thi <select name="preparation" data-options="preparation"></select></label>
+    <!-- Ý 2: ô trùng với nhóm đang chia sẽ được main.js ẩn đi -->
+    <label>Gender <select name="gender" data-options="gender"></select></label>
+    <label>Ethnicity <select name="ethnicity" data-options="ethnicity"></select></label>
+    <label>Parental level of education <select name="education" data-options="education"></select></label>
+    <label>Lunch <select name="lunch" data-options="lunch"></select></label>
+    <label>Test preparation course <select name="preparation" data-options="preparation"></select></label>
+    <!-- Ý 3 -->
+    <button type="button" id="clear">Remove filter</button>
   </form>
 
   <div class="cards">
@@ -39,29 +44,19 @@
       <h2>Điểm trung bình theo nhóm</h2>
       <div class="canvas"><canvas id="average-chart"></canvas></div>
     </section>
+    <!-- Phần 1: thay cho chart nữ/nam -->
     <section class="box">
-      <h2>Số nữ và nam trong từng nhóm ethnicity</h2>
-      <div class="canvas"><canvas id="gender-chart"></canvas></div>
+      <h2>Số học sinh mỗi nhóm</h2>
+      <div class="canvas"><canvas id="count-chart"></canvas></div>
+    </section>
+    <!-- Ý 4: chiếm cả hàng -->
+    <section class="box" style="grid-column: 1 / -1">
+      <h2>Phân bố điểm: bao nhiêu học sinh ở mỗi khoảng điểm</h2>
+      <div class="canvas"><canvas id="distribution-chart"></canvas></div>
     </section>
   </div>
 
-  <section class="box">
-    <h2>Thêm học sinh</h2>
-    <form id="add" class="row">
-      <label>Giới tính <select name="gender" data-options="gender"></select></label>
-      <label>Ethnicity <select name="ethnicity" data-options="ethnicity"></select></label>
-      <label>Học vấn phụ huynh <select name="education" data-options="education"></select></label>
-      <label>Bữa trưa <select name="lunch" data-options="lunch"></select></label>
-      <label>Khóa ôn thi <select name="preparation" data-options="preparation"></select></label>
-      <label>Math <input name="math" type="number" min="0" max="100" required></label>
-      <label>Reading <input name="reading" type="number" min="0" max="100" required></label>
-      <label>Writing <input name="writing" type="number" min="0" max="100" required></label>
-      <button type="submit">Thêm học sinh</button>
-    </form>
-    <p id="add-message" role="status"></p>
-  </section>
-
   <script src="/static/chart.js"></script>
-  <script src="/static/main.js"></script>
+  <script src="/static/main.js?v=6"></script>
 </body>
 </html>
